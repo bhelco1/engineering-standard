@@ -1,6 +1,6 @@
 # engineering-standard
 
-The single source of the engineering rules every reporting project follows (tests, CI gates, merging, agent-run work), with each project's profile and dated conformance surveys. Current phase: v1 draft, awaiting Bobby's acceptance (`STATUS.json`).
+The single source of the engineering rules every reporting project follows (tests, CI gates, merging, agent-run work), with each project's profile and dated conformance surveys. Current phase: v1 accepted 2026-11-29; rolling it out project by project (`STATUS.json`).
 
 ## Read first
 
