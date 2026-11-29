@@ -13,22 +13,21 @@
     {
       "id": "2",
       "name": "Publish and accept v1",
-      "status": "active"
+      "status": "done"
     },
     {
       "id": "3",
       "name": "Bring each project into conformance",
-      "status": "todo"
+      "status": "active"
     }
   ],
-  "now": "bobby-dashboard PR #3 merged with branch protection on; the six open questions are answered (PR #2). bobby-dashboard still needs ESLint, and its Testament reporting fails with 401.",
+  "now": "v1 accepted and in force. bobby-dashboard: retries off, work by PR and branch protection done; ESLint and Testament reporting left.",
   "next": [
     "bobby-dashboard: add ESLint, built by a worker",
     "Ostomate2 next: branch protection with test jobs required; pin Xcode, SwiftLint and the emulator; record its E2E exception",
     "Then routeserve, atpr, ostomate-web-dashboard, testpulse, in the survey's rollout order"
   ],
   "waitingOnBobby": [
-    "Register bobby-dashboard in production testpulse and set its TESTPULSE_TOKEN secret (CI reports get 401)",
-    "Accept v1, or hold it for more changes"
+    "Register bobby-dashboard in production testpulse and set its TESTPULSE_TOKEN secret (CI reports get 401)"
   ]
 }

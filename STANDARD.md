@@ -1,6 +1,6 @@
-# Engineering standard, v1 (draft)
+# Engineering standard, v1
 
-Draft of 2026-11-29, not yet in force. Owner: this repository.
+Accepted by Bobby on 2026-11-29 and in force from that date. Owner: this repository.
 
 This is the rulebook every one of Bobby Helco's software projects follows for tests, CI gates, merging and agent-run work. It is written for whoever works in a project: Bobby, a Claude Code session, or another agent. It says what a project must do, why, what enforces it, and how conformance is checked.
 
@@ -147,3 +147,4 @@ Bobby answered the draft's six open questions on 2026-11-29.
 | v1 (draft) | 2026-11-29 | First draft, from the 2026-11-29 survey. Not in force until accepted. |
 | v1 (draft) | 2026-11-29 | Work is delegated wherever it can be, with three named exceptions, and no project may forbid delegation (8.5); a worker sees only what its task needs (8.4). Removes the "delegated" profile, which exempted a project that forbids delegation. Bobby's decision. |
 | v1 (draft) | 2026-11-29 | Answers the six open questions (section 13): E2E on emulators and simulators may run on push to the default branch as an exception (4.1); a branch floor is a SHOULD (4.3a); a mutation floor's margin is 3 points or two mutants, whichever is larger (4.4). Bobby's decisions. |
+| v1 | 2026-11-29 | Accepted by Bobby; in force. No rule changed from the last draft. |
