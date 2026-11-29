@@ -1,0 +1,21 @@
+{
+  "name": "Engineering standard",
+  "tagline": "One set of testing, gating and merge rules for every project, and how each measures up",
+  "updated": "2026-11-29",
+  "state": "waiting",
+  "planDoc": "conformance/2026-11-29.md",
+  "phases": [
+    { "id": "1", "name": "Draft v1 from the survey", "status": "done" },
+    { "id": "2", "name": "Accept v1 and publish", "status": "active" },
+    { "id": "3", "name": "Bring each project into conformance", "status": "todo" }
+  ],
+  "now": "v1 drafted from a survey of six projects; most have gaps. Waiting on Bobby to review the draft and answer its six open questions.",
+  "next": [
+    "Publish as the public repo bhelco1/engineering-standard",
+    "Roll out project by project, starting with bobby-dashboard's test retries"
+  ],
+  "waitingOnBobby": [
+    "Review the v1 draft and answer its open questions",
+    "Approve creating the public GitHub repo"
+  ]
+}
