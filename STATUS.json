@@ -5,21 +5,29 @@
   "state": "waiting",
   "planDoc": "conformance/2026-11-29.md",
   "phases": [
-    { "id": "1", "name": "Draft v1 from the survey", "status": "done" },
-    { "id": "2", "name": "Publish and accept v1", "status": "active" },
-    { "id": "3", "name": "Bring each project into conformance", "status": "todo" }
+    {
+      "id": "1",
+      "name": "Draft v1 from the survey",
+      "status": "done"
+    },
+    {
+      "id": "2",
+      "name": "Publish and accept v1",
+      "status": "active"
+    },
+    {
+      "id": "3",
+      "name": "Bring each project into conformance",
+      "status": "todo"
+    }
   ],
-  "now": "v1 draft is public, with rules 8.4 and 8.5 (delegate wherever possible) merged in PR #1. bobby-dashboard, first in the rollout, is paused: its retries hide tests that call live APIs, and deploy.sh pushes straight to main.",
+  "now": "Bobby decided bobby-dashboard's three questions: recorded API responses in tests, deploy.sh deploys only from clean main with no commit or push, fuelway line goes in the PR. Handoff written, waiting to send.",
   "next": [
-    "bobby-dashboard PR, built by a worker: serve recorded API responses in tests, retries 0, deploy.sh change; then turn on branch protection",
-    "Check the whiteboard's update against the prompt Bobby sent it (approval order, escalations, Orchestrator rename)",
-    "Add this project to bobby-dashboard's registry",
+    "bobby-dashboard PR, built by a worker in that repo; review it, then branch protection after merge",
     "Then Ostomate2, routeserve, atpr, ostomate-web-dashboard, testpulse, in the survey's rollout order"
   ],
   "waitingOnBobby": [
-    "bobby-dashboard tests: serve recorded real API responses (recommended) or keep calling live APIs?",
-    "bobby-dashboard deploy.sh: deploy only from a clean, merged main with no commit or push (recommended), or keep its direct push as an exception?",
-    "bobby-dashboard's uncommitted fuelway line in registry.json: commit it in that PR, or leave it for Bobby?",
+    "Send the bobby-dashboard handoff to a worker",
     "Answer the standard's six open questions (STANDARD.md section 13)",
     "Approve a linter for bobby-dashboard and atpr, or record exceptions"
   ]
