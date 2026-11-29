@@ -33,7 +33,6 @@ Each rule's **Applies to** names one of these. A project a rule does not apply t
 | domain core | The project declares a domain core: logic with no UI and no I/O that the product's correctness rests on, such as Ostomate2's `shared` domain. |
 | public | The repository is public on GitHub. |
 | private | The repository is private on GitHub's free plan, which cannot protect branches. |
-| delegated | The work is split across agents: an orchestrator dispatches workers. A project whose instructions forbid delegation is not delegated. |
 
 ## 3. Tests ship with the code
 
@@ -91,8 +90,10 @@ This procedure is Ostomate2's (`planning/04-test-plan.md`, decided 2026-10-08).
 | # | Rule | Applies to | Why | Enforced by |
 |---|---|---|---|---|
 | 8.1 | The agent doing the work MUST run the project's checks itself before reporting the work done, and report the real output. It never reports a result it did not observe. | all | An agent's report is a claim until a run proves it. | Agent instructions |
-| 8.2 | The orchestrator MUST write each worker's prompt from the plan or spec, treat the worker's report as claims to disprove, and rerun the gates itself before asking for a merge. Its review covers: files outside scope; masking added (`.skip`, `.only`, `\|\| true`, `continue-on-error`, lint or type suppressions); tests removed without replacement; dependencies, CI or test config changed without approval; claims about CI, production or other repos checked directly; and CI on the PR's head commit showing the tests actually ran (counts and durations). | delegated | Workers guess, drift and over-report. Bobby's portfolio repos must hold only verified work. | The `agent-pr-loop` skill, section 3 |
+| 8.2 | When work is delegated, the orchestrator MUST write each worker's prompt from the plan or spec, treat the worker's report as claims to disprove, and rerun the gates itself before asking for a merge. Its review covers: files outside scope; masking added (`.skip`, `.only`, `\|\| true`, `continue-on-error`, lint or type suppressions); tests removed without replacement; dependencies, CI or test config changed without approval; claims about CI, production or other repos checked directly; and CI on the PR's head commit showing the tests actually ran (counts and durations). | all | Workers guess, drift and over-report. Bobby's portfolio repos must hold only verified work. | The `agent-pr-loop` skill, section 3 |
 | 8.3 | The agent MUST stop and ask Bobby before: a schema or data-model change, an API contract change, anything touching security or authentication, a new dependency, anything with a recurring cost, anything outward-facing or hard to reverse (production data, publishing, DNS, store releases), a case the spec or design does not cover, and a test that looks wrong. Everything else it decides. | all | These are Bobby's decisions, or costly to undo. | Agent instructions |
+| 8.4 | A worker agent MUST be given only what its task needs. It never receives credentials, tokens or secrets, and it works with synthetic data wherever the project holds real personal data. | all | Delegation must not widen who sees private data. ostomate-web-dashboard holds real Ostomate backups and already tests with synthetic data only. | Agent instructions; the orchestrator's prompt |
+| 8.5 | Work MUST be delegated wherever it can be. The session that holds the plan orchestrates, and worker agents write the product code, tests, migrations and CI changes. The orchestrator does work itself only when one of these applies: (a) coordination files (plans, status, checklists, docs about the work, its own prompts); (b) a fix of a line or two found in review; (c) a step that cannot be delegated, such as one needing Bobby at the keyboard or an interactive login, or no agent tool being available. Every PR says whether a worker built it and, if not, which of (a) to (c) applies. A project MUST NOT forbid delegation; what a worker may see is limited by 8.4. | all | The orchestrator's review is only independent when someone else wrote the code, and one way of working means every project gets that check. | Agent instructions; PR descriptions; review of each project's `CLAUDE.md` or `AGENTS.md` |
 
 ## 9. Reporting and conformance checks
 
@@ -141,3 +142,4 @@ A change to CI, test configuration or merge settings is checked against the stan
 | Version | Date | Change |
 |---|---|---|
 | v1 (draft) | 2026-11-29 | First draft, from the 2026-11-29 survey. Not in force until accepted. |
+| v1 (draft) | 2026-11-29 | Work is delegated wherever it can be, with three named exceptions, and no project may forbid delegation (8.5); a worker sees only what its task needs (8.4). Removes the "delegated" profile, which exempted a project that forbids delegation. Bobby's decision. |
