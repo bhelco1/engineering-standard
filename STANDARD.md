@@ -47,10 +47,11 @@ Each rule's **Applies to** names one of these. A project a rule does not apply t
 
 | # | Rule | Applies to | Why | Enforced by |
 |---|---|---|---|---|
-| 4.1 | CI MUST run every test suite on every pull request and on every push to the default branch, and SHOULD also run on a weekly schedule. | all | A gate that runs only after merge gates nothing (Ostomate2, 2026-07-13). A weekly run catches rot from outside the repo. | Workflow triggers; conformance test (9.2) |
+| 4.1 | CI MUST run every test suite on every pull request and on every push to the default branch, and SHOULD also run on a weekly schedule. An E2E suite on emulators or simulators MAY instead run on every push to the default branch and weekly, recorded as an exception (section 10); a suite that runs only by hand never conforms. | all | A gate that runs only after merge gates nothing (Ostomate2, 2026-07-13). A weekly run catches rot from outside the repo. | Workflow triggers; conformance test (9.2) |
 | 4.2 | CI MUST run the project's linter and, where the language has one, its type checker, and fail on any error. | all | They catch whole classes of defect before a test has to. | CI |
-| 4.3 | The unit test runner MUST fail CI when line coverage falls below the project's floor. The floor is at least 80% of lines and, when set or raised, no more than 3 points below the measured value. It may be raised at any time and is never lowered. | unit-testable | A floor that can drop measures nothing, and one far below the real figure lets coverage fall unnoticed. Ostomate2 sets its floors just under what it measured and never lowers them (`shared/build.gradle.kts`, `composeApp/build.gradle.kts`). | The runner's threshold (Vitest `thresholds`, Jest `coverageThreshold`, JaCoCo `violationRules`, coverage.py `fail_under`) |
-| 4.4 | CI MUST fail when the domain core's mutation score falls below its floor. The floor, when set or raised, is no more than 3 points below the measured score, and is never lowered. | domain core | Coverage shows that code ran, not that a test would notice it breaking. Ostomate2's `:shared:pitestDomain` fails below 95% against 98% measured. | The mutation tool's threshold (PIT `mutationThreshold`, Stryker `thresholds.break`) |
+| 4.3 | The unit test runner MUST fail CI when line coverage falls below the project's floor. The floor is at least 80% of lines and, when set or raised, no more than 3 points below the measured value. It may be raised at any time and is never lowered. | unit-testable | A floor that can drop measures nothing, and one far below the real figure lets coverage fall unnoticed. Ostomate2 sets its floors just under what it measured and never lowers them (`shared/build.gradle.kts`, `composeApp/build.gradle.kts`). |
+| 4.3a | The unit test runner SHOULD also fail CI when branch coverage falls below a branch floor, set and raised by the same rules as the line floor. | unit-testable | Line coverage counts an `if` as covered when only one side ran. routeserve gates 80% of branches in each workspace. | The runner's threshold, as for 4.3 | The runner's threshold (Vitest `thresholds`, Jest `coverageThreshold`, JaCoCo `violationRules`, coverage.py `fail_under`) |
+| 4.4 | CI MUST fail when the domain core's mutation score falls below its floor. The floor, when set or raised, is no more than 3 points or two mutants' worth below the measured score, whichever is larger, and is never lowered. | domain core | Coverage shows that code ran, not that a test would notice it breaking. Ostomate2's `:shared:pitestDomain` fails below 95% against 98% measured. | The mutation tool's threshold (PIT `mutationThreshold`, Stryker `thresholds.break`) |
 | 4.5 | Every tool that runs, drives or gates tests MUST be pinned to a version: language runtimes, test runners, linters, E2E drivers, emulator and simulator images, and Xcode. An install script that fetches "latest" (`curl … \| bash`, an unversioned `brew install`) MUST name a version. GitHub Actions MAY use a major tag; runner images (`*-latest`) SHOULD be pinned. | all | A Maestro release broke Ostomate2's suite with no commit in the repo. | Review; conformance test where the file can be read |
 | 4.6 | Secrets MUST NOT be committed. CI SHOULD run a check that fails when a tracked file looks like a secret. | all | A committed secret is public the moment it is pushed. | testpulse's `npm run check:secrets` is the model |
 
@@ -128,14 +129,16 @@ A change to CI, test configuration or merge settings is checked against the stan
 | Moving the `agent-pr-loop` review checklist into this repository, so rule 8.2 and its procedure are versioned together. Today the skill lives only on Bobby's Mac. | None. |
 | A shared conformance-test helper the projects call, instead of each writing its own (9.2). The gates themselves stay native to each stack. | Projects replace their own test with the helper. |
 
-## 13. Open questions
+## 13. Decisions on the draft's open questions
 
-1. **Which projects have a domain core (4.4)?** Ostomate2 does. Candidates: testpulse's `lib/stats`, `lib/parsers` and `lib/ingest`, and routeserve's `packages/shared`. Declaring one means adding a mutation tool such as Stryker, which is a new dependency and needs approval.
-2. **bobby-dashboard (4.2, 4.3).** It has no linter, so 4.2 means adding one, a new dependency. Its JavaScript is inline in the HTML, so no unit runner measures it. Record it as not unit-testable, or measure coverage through Playwright?
-3. **ostomate-web-dashboard (4.3).** It uses the Python standard library only, by design. A coverage floor needs `coverage.py`, a dependency. Add it, or record an exception?
-4. **Branch coverage.** Should 4.3 add a branch floor? routeserve already gates 80% of branches.
-5. **E2E on every PR (4.1).** Ostomate2 runs its Maestro E2E only on merges to `main` and manual runs, by decision: macOS runners bill at 10× and the emulator is slow to start. routeserve's E2E is manual only. Hold E2E to 4.1 (every PR), or allow "every push to the default branch" for E2E on emulators and simulators, recorded as an exception?
-6. **The 3-point margin (4.3, 4.4).** Is 3 points the right headroom? With few mutants it is tight: Ostomate2's domain core has 54, so two new survivors drop it from 98% to about 95%.
+Bobby answered the draft's six open questions on 2026-11-29.
+
+1. **Domain cores (4.4).** testpulse declares `lib/stats`, `lib/parsers` and `lib/ingest`, and routeserve declares `packages/shared`. Stryker is approved as the mutation tool for both.
+2. **bobby-dashboard (4.2, 4.3).** It is not unit-testable: its JavaScript is inline in the HTML with no build step, and Playwright is its whole suite. ESLint is approved as a dev dependency, with an HTML plugin for the inline scripts; nothing is added to the pages. ESLint is also approved for atpr.
+3. **ostomate-web-dashboard (4.3).** `coverage.py` is approved as a dev and CI dependency only; the app stays standard-library only.
+4. **Branch coverage.** A branch floor is a SHOULD in v1 (rule 4.3a), to be reconsidered as a MUST once every project has measured its branches.
+5. **E2E on every PR (4.1).** E2E on emulators and simulators may run on every push to the default branch and weekly instead, as a recorded exception. Manual-only does not conform.
+6. **The margin (4.3, 4.4).** Coverage floors keep 3 points. A mutation floor may sit 3 points or two mutants' worth below the measured score, whichever is larger.
 
 ## Changelog
 
@@ -143,3 +146,4 @@ A change to CI, test configuration or merge settings is checked against the stan
 |---|---|---|
 | v1 (draft) | 2026-11-29 | First draft, from the 2026-11-29 survey. Not in force until accepted. |
 | v1 (draft) | 2026-11-29 | Work is delegated wherever it can be, with three named exceptions, and no project may forbid delegation (8.5); a worker sees only what its task needs (8.4). Removes the "delegated" profile, which exempted a project that forbids delegation. Bobby's decision. |
+| v1 (draft) | 2026-11-29 | Answers the six open questions (section 13): E2E on emulators and simulators may run on push to the default branch as an exception (4.1); a branch floor is a SHOULD (4.3a); a mutation floor's margin is 3 points or two mutants, whichever is larger (4.4). Bobby's decisions. |

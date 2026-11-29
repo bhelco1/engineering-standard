@@ -2,7 +2,7 @@
   "name": "Engineering standard",
   "tagline": "One set of testing, gating and merge rules for every project, and how each measures up",
   "updated": "2026-11-29",
-  "state": "active",
+  "state": "waiting",
   "planDoc": "conformance/2026-11-29.md",
   "phases": [
     {
@@ -21,13 +21,15 @@
       "status": "todo"
     }
   ],
-  "now": "bobby-dashboard handoff sent: a worker session in that repo is building the PR (retries 0, recorded API responses, deploy.sh from clean main, registry lines).",
+  "now": "bobby-dashboard PR #3 is open and verified (117 passed in CI and locally). Bobby answered the standard's six open questions; recorded in a PR here.",
   "next": [
-    "bobby-dashboard PR, built by a worker in that repo; review it, then branch protection after merge",
+    "Merge bobby-dashboard PR #3, then turn on its branch protection and add ESLint",
     "Then Ostomate2, routeserve, atpr, ostomate-web-dashboard, testpulse, in the survey's rollout order"
   ],
   "waitingOnBobby": [
-    "Answer the standard's six open questions (STANDARD.md section 13)",
-    "Approve a linter for bobby-dashboard and atpr, or record exceptions"
+    "Go-ahead to merge bobby-dashboard PR #3",
+    "Go-ahead to merge the open-questions PR here",
+    "Register bobby-dashboard in production testpulse and set its TESTPULSE_TOKEN secret (CI reports get 401)",
+    "Accept v1 once the answers are merged"
   ]
 }
