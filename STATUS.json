@@ -2,7 +2,7 @@
   "name": "Engineering standard",
   "tagline": "One set of testing, gating and merge rules for every project, and how each measures up",
   "updated": "2026-11-29",
-  "state": "waiting",
+  "state": "active",
   "planDoc": "conformance/2026-11-29.md",
   "phases": [
     {
@@ -21,15 +21,14 @@
       "status": "todo"
     }
   ],
-  "now": "bobby-dashboard PR #3 is open and verified (117 passed in CI and locally). Bobby answered the standard's six open questions; recorded in a PR here.",
+  "now": "bobby-dashboard PR #3 merged with branch protection on; the six open questions are answered (PR #2). bobby-dashboard still needs ESLint, and its Testament reporting fails with 401.",
   "next": [
-    "Merge bobby-dashboard PR #3, then turn on its branch protection and add ESLint",
-    "Then Ostomate2, routeserve, atpr, ostomate-web-dashboard, testpulse, in the survey's rollout order"
+    "bobby-dashboard: add ESLint, built by a worker",
+    "Ostomate2 next: branch protection with test jobs required; pin Xcode, SwiftLint and the emulator; record its E2E exception",
+    "Then routeserve, atpr, ostomate-web-dashboard, testpulse, in the survey's rollout order"
   ],
   "waitingOnBobby": [
-    "Go-ahead to merge bobby-dashboard PR #3",
-    "Go-ahead to merge the open-questions PR here",
     "Register bobby-dashboard in production testpulse and set its TESTPULSE_TOKEN secret (CI reports get 401)",
-    "Accept v1 once the answers are merged"
+    "Accept v1, or hold it for more changes"
   ]
 }
