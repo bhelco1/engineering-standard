@@ -1,10 +1,10 @@
-# Engineering standard, v1
+# Engineering standard, v2
 
-Accepted by Bobby on 2026-11-29 and in force from that date. Owner: this repository.
+v2 is in force from 2026-11-30, and v1 was in force from 2026-11-29. Owner: this repository.
 
-This is the rulebook every one of Bobby Helco's software projects follows for tests, CI gates, merging and agent-run work. It is written for whoever works in a project: Bobby, a Claude Code session, or another agent. It says what a project must do, why, what enforces it, and how conformance is checked.
+This is the rulebook every one of Bobby Helco's software projects follows for tests, CI gates, merging, agent-run work and bug tracking. It is written for whoever works in a project: Bobby, a Claude Code session, or another agent. It says what a project must do, why, what enforces it, and how conformance is checked.
 
-**MUST** marks a requirement: a project that does not meet it does not conform to v1. **SHOULD** marks a practice to follow unless there is a stated reason not to. Everything else is explanation.
+**MUST** marks a requirement: a project that does not meet it does not conform to this version. **SHOULD** marks a practice to follow unless there is a stated reason not to. Everything else is explanation.
 
 ## 1. Purpose, scope and versioning
 
@@ -115,7 +115,7 @@ Each project puts this in its agent instructions (`CLAUDE.md`, or `AGENTS.md` fo
 ## Engineering standard
 
 This project conforms to the
-[engineering standard, v1](https://github.com/bhelco1/engineering-standard/blob/main/STANDARD.md)
+[engineering standard, v2](https://github.com/bhelco1/engineering-standard/blob/main/STANDARD.md)
 (in a local checkout: `../engineering-standard/STANDARD.md`).
 Its profile, floors and exceptions are in that repo's `projects.md`.
 A change to CI, test configuration or merge settings is checked against the standard.
@@ -125,8 +125,9 @@ A change to CI, test configuration or merge settings is checked against the stan
 
 | Item | Effect on projects |
 |---|---|
-| A cross-repo audit: a scheduled job that checks every project through the GitHub API (branch protection, required checks, merged PRs' check results for private repos, triggers, retries, floors) and reports the result. Reporting it to Testament as a conformance view needs a testpulse spec decision first. | None; the audit runs outside the projects. |
+| A cross-repo audit: a scheduled job that checks every project through the GitHub API (branch protection, required checks, merged PRs' check results for private repos, triggers, retries, floors, and section 14's labels, board membership, `Fixes #N` links and open `sev1` issues) and reports the result. Reporting it to Testament as a conformance view needs a testpulse spec decision first. | None; the audit runs outside the projects. |
 | Moving the `agent-pr-loop` review checklist into this repository, so rule 8.2 and its procedure are versioned together. Today the skill lives only on Bobby's Mac. | None. |
+| Testament shows each project's open bugs by severity next to its test results (section 14). It needs a testpulse spec decision first. | None until testpulse defines how they are reported. |
 | A shared conformance-test helper the projects call, instead of each writing its own (9.2). The gates themselves stay native to each stack. | Projects replace their own test with the helper. |
 
 ## 13. Decisions on the draft's open questions
@@ -140,6 +141,38 @@ Bobby answered the draft's six open questions on 2026-11-29.
 5. **E2E on every PR (4.1).** E2E on emulators and simulators may run on every push to the default branch and weekly instead, as a recorded exception. Manual-only does not conform.
 6. **The margin (4.3, 4.4).** Coverage floors keep 3 points. A mutation floor may sit 3 points or two mutants' worth below the measured score, whichever is larger.
 
+## 14. Bugs and issue tracking
+
+Every bug in every project is tracked as a GitHub issue. A bug that isn't an issue doesn't exist: it can't be prioritized, linked to a fix, or counted.
+
+| # | Rule | Applies to | Why | Enforced by |
+|---|---|---|---|---|
+| 14.1 | Every bug MUST be a GitHub issue, one per bug, filed in the repo where the bug lives. Bobby files issues on github.com; agents file them with `gh issue create`. | all | A bug that is only in a chat or a report can't be prioritized, linked to its fix or counted. | Review of task reports (14.5) |
+| 14.2 | The repo MUST be on the account-level GitHub Project board that every repo shares. | all | Every open issue across all projects is visible in one view. | Audit (section 12) |
+| 14.3 | The repo MUST have every standard label in the table below. | all | Issues can only be filtered, counted and gated (14.9) if every repo uses the same labels. | Audit |
+| 14.4 | A bug issue MUST contain: a short, specific title naming the wrong behaviour; exact steps to reproduce (steps, commands or inputs); expected and actual behaviour; where it was found (file and line, screen, test, or CI run link); and the labels `bug`, one source label and one severity label. | all | An issue without steps can't be reproduced, and one without a severity can't be prioritized. | Review; audit (labels) |
+| 14.5 | An agent that finds a bug inside its task's scope MUST fix it as part of the task, with a test. One outside the task's scope it MUST NOT fix on the side or ignore: it files an issue, carries on with the task, and names the issue number in its report. When it is unsure whether something is a bug or intended behaviour, it files the issue with `needs-bobby` rather than guessing. | all | A fix on the side widens a PR beyond what was reviewed (8.2), and a bug only mentioned in passing is lost. | Agent instructions; the orchestrator's review of the report |
+| 14.6 | A bug-fix PR MUST reference its issue with `Fixes #N` in its description, so the issue closes when the PR merges. | all | It links each fix to its bug, and no fixed bug stays open by hand. | Review; audit |
+| 14.7 | A bug fix MUST include a test that fails without the fix and passes with it. | all | A test that never failed may not test the bug (3.2). | Review: the orchestrator runs the new test against the base commit |
+| 14.8 | A bug issue MUST NOT be closed without a merged fix, or a comment saying why it won't be fixed and the label `wontfix` or `duplicate`. | all | A closed issue with no fix and no reason hides a bug. | Audit |
+| 14.9 | A project with any open `sev1` issue is no-go for release. Before asking Bobby for a release go-ahead, the agent lists the project's open `sev1` issues. | all | A release that crashes, loses data or breaks a core feature costs more than a delay. | Agent instructions; Bobby's go/no-go; audit |
+
+Standard labels:
+
+| Label | Meaning |
+|---|---|
+| `bug` | Wrong behaviour |
+| `found-by-ai` | Found by Claude or an agent |
+| `found-by-bobby` | Found by Bobby |
+| `needs-bobby` | Needs Bobby's judgment before work proceeds; this is the escalation queue |
+| `sev1` | Blocks release: crash, data loss, security, or core feature broken |
+| `sev2` | Significant: feature wrong or degraded, workaround exists |
+| `sev3` | Minor: cosmetic or low impact |
+| `wontfix` | Closed without a fix; the closing comment says why (14.8) |
+| `duplicate` | Closed as a copy of another issue, which the closing comment names (14.8) |
+
+Reporting open bugs by severity to Testament is planned (section 12).
+
 ## Changelog
 
 | Version | Date | Change |
@@ -148,3 +181,4 @@ Bobby answered the draft's six open questions on 2026-11-29.
 | v1 (draft) | 2026-11-29 | Work is delegated wherever it can be, with three named exceptions, and no project may forbid delegation (8.5); a worker sees only what its task needs (8.4). Removes the "delegated" profile, which exempted a project that forbids delegation. Bobby's decision. |
 | v1 (draft) | 2026-11-29 | Answers the six open questions (section 13): E2E on emulators and simulators may run on push to the default branch as an exception (4.1); a branch floor is a SHOULD (4.3a); a mutation floor's margin is 3 points or two mutants, whichever is larger (4.4). Bobby's decisions. |
 | v1 | 2026-11-29 | Accepted by Bobby; in force. No rule changed from the last draft. |
+| v2 | 2026-11-30 | Adds section 14: every bug is a GitHub issue with standard labels on a shared Project board; agents file bugs outside their task's scope rather than fixing them on the side; bug fixes reference their issue and carry a failing-first test; an open `sev1` is no-go for release. Testament reporting and the audit checks are planned (section 12). Bobby's decision. |
