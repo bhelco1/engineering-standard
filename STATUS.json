@@ -21,11 +21,14 @@
       "status": "active"
     }
   ],
-  "now": "v1 in force. bobby-dashboard conforms except the conformance test and statement (rollout step 7). Ostomate2 is next.",
+  "now": "v2 adds issue tracking (section 14), in a PR. bobby-dashboard conforms to v1 except the conformance test and statement. Ostomate2 is next.",
   "next": [
     "Ostomate2 PR, built by a worker: branch protection with its test jobs required; pin Xcode, SwiftLint and the emulator; record its E2E exception",
     "Then routeserve, atpr, ostomate-web-dashboard, testpulse, in the survey's rollout order",
     "Last: every project adds its conformance statement and conformance test"
   ],
-  "waitingOnBobby": []
+  "waitingOnBobby": [
+    "Go-ahead to merge the v2 PR (issue tracking)",
+    "Create the shared GitHub Project board, or let an agent create it after a gh scope refresh"
+  ]
 }
