@@ -21,11 +21,11 @@
       "status": "active"
     }
   ],
-  "now": "v1 accepted and in force. bobby-dashboard: retries off, work by PR, branch protection and Testament reporting done; a worker is adding ESLint.",
+  "now": "v1 in force. bobby-dashboard conforms except the conformance test and statement (rollout step 7). Ostomate2 is next.",
   "next": [
-    "bobby-dashboard: add ESLint, built by a worker",
-    "Ostomate2 next: branch protection with test jobs required; pin Xcode, SwiftLint and the emulator; record its E2E exception",
-    "Then routeserve, atpr, ostomate-web-dashboard, testpulse, in the survey's rollout order"
+    "Ostomate2 PR, built by a worker: branch protection with its test jobs required; pin Xcode, SwiftLint and the emulator; record its E2E exception",
+    "Then routeserve, atpr, ostomate-web-dashboard, testpulse, in the survey's rollout order",
+    "Last: every project adds its conformance statement and conformance test"
   ],
   "waitingOnBobby": []
 }
