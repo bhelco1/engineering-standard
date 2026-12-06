@@ -125,7 +125,7 @@ A change to CI, test configuration or merge settings is checked against the stan
 
 | Item | Effect on projects |
 |---|---|
-| A cross-repo audit: a scheduled job that checks every project through the GitHub API (branch protection, required checks, merged PRs' check results for private repos, triggers, retries, floors, and section 14's labels, board membership, `Fixes #N` links and open `sev1` issues) and reports the result. Reporting it to Testament as a conformance view needs a testpulse spec decision first. | None; the audit runs outside the projects. |
+| A cross-repo audit: a scheduled job that checks every project through the GitHub API (branch protection, required checks, merged PRs' check results for private repos, triggers, retries, floors, and section 14's labels, board membership, `Fixes #N` links and open `sev1` issues) and reports the result. Board membership can be read from the GraphQL field `projectV2(number: 1).repositories` on user `bhelco1`, which lists the repos linked to the Bugs board. Reporting it to Testament as a conformance view needs a testpulse spec decision first. | None; the audit runs outside the projects. |
 | Moving the `agent-pr-loop` review checklist into this repository, so rule 8.2 and its procedure are versioned together. Today the skill lives only on Bobby's Mac. | None. |
 | Testament shows each project's open bugs by severity next to its test results (section 14). It needs a testpulse spec decision first. | None until testpulse defines how they are reported. |
 | A shared conformance-test helper the projects call, instead of each writing its own (9.2). The gates themselves stay native to each stack. | Projects replace their own test with the helper. |
@@ -148,7 +148,7 @@ Every bug in every project is tracked as a GitHub issue. A bug that isn't an iss
 | # | Rule | Applies to | Why | Enforced by |
 |---|---|---|---|---|
 | 14.1 | Every bug MUST be a GitHub issue, one per bug, filed in the repo where the bug lives. Bobby files issues on github.com; agents file them with `gh issue create`. | all | A bug that is only in a chat or a report can't be prioritized, linked to its fix or counted. | Review of task reports (14.5) |
-| 14.2 | The repo MUST be on the account-level GitHub Project board that every repo shares. | all | Every open issue across all projects is visible in one view. | Audit (section 12) |
+| 14.2 | The repo MUST be on the account-level GitHub Project board that every repo shares: **Bugs** (below). | all | Every open issue across all projects is visible in one view. | Audit (section 12) |
 | 14.3 | The repo MUST have every standard label in the table below. | all | Issues can only be filtered, counted and gated (14.9) if every repo uses the same labels. | Audit |
 | 14.4 | A bug issue MUST contain: a short, specific title naming the wrong behaviour; exact steps to reproduce (steps, commands or inputs); expected and actual behaviour; where it was found (file and line, screen, test, or CI run link); and the labels `bug`, one source label and one severity label. | all | An issue without steps can't be reproduced, and one without a severity can't be prioritized. | Review; audit (labels) |
 | 14.5 | An agent that finds a bug inside its task's scope MUST fix it as part of the task, with a test. One outside the task's scope it MUST NOT fix on the side or ignore: it files an issue, carries on with the task, and names the issue number in its report. When it is unsure whether something is a bug or intended behaviour, it files the issue with `needs-bobby` rather than guessing. | all | A fix on the side widens a PR beyond what was reviewed (8.2), and a bug only mentioned in passing is lost. | Agent instructions; the orchestrator's review of the report |
@@ -156,6 +156,13 @@ Every bug in every project is tracked as a GitHub issue. A bug that isn't an iss
 | 14.7 | A bug fix MUST include a test that fails without the fix and passes with it. | all | A test that never failed may not test the bug (3.2). | Review: the orchestrator runs the new test against the base commit |
 | 14.8 | A bug issue MUST NOT be closed without a merged fix, or a comment saying why it won't be fixed and the label `wontfix` or `duplicate`. | all | A closed issue with no fix and no reason hides a bug. | Audit |
 | 14.9 | A project with any open `sev1` issue is no-go for release. Before asking Bobby for a release go-ahead, the agent lists the project's open `sev1` issues. | all | A release that crashes, loses data or breaks a core feature costs more than a delay. | Agent instructions; Bobby's go/no-go; audit |
+
+**The Bugs board.** The shared board is **Bugs**, [github.com/users/bhelco1/projects/1](https://github.com/users/bhelco1/projects/1): project number 1, owner `bhelco1`, private. A repo joins it with `gh project link 1 --owner bhelco1 --repo <repo>`.
+
+**How a bug gets onto the board.** Linking a repo does not add its issues. GitHub's "Auto-add to project" workflow does, but the plan allows only one, and it covers only Fuelway's open issues labelled `bug`. So every other bug is added by hand:
+
+- An agent that files a bug with `gh issue create` then adds it with `gh project item-add 1 --owner bhelco1 --url <issue URL>`. Its `gh` login needs the `project` scope. Fuelway's bugs arrive on their own, so this step is not needed there.
+- Bobby, filing on github.com, picks **Bugs** under Projects in the issue's sidebar.
 
 Standard labels:
 

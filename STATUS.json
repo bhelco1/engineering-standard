@@ -28,6 +28,7 @@
     "Last: every project adds its conformance statement and conformance test"
   ],
   "waitingOnBobby": [
+    "Go-ahead to merge the PR that names the Bugs board in section 14",
     "Fuelway: issue its testpulse key (TESTPULSE_TOKEN) once testpulse registers it"
   ]
 }
