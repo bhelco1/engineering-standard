@@ -10,6 +10,7 @@ Each project's profile (STANDARD.md section 2), the floors it enforces, and its 
 | atpr | bhelco1/atpr | private | yes | to decide | none yet | — |
 | bobby-dashboard | bhelco1/bobby-dashboard | public | no: inline JavaScript, no build step | no | — | — |
 | ostomate-web-dashboard | bhelco1/ostomate-web-dashboard | private | yes | no | none yet (`coverage.py` approved, CI only) | — |
+| Fuelway | bhelco1/fuelway | public | yes | no (none declared; Bobby's call to revisit) | 97% lines, 84% branches (`src/core`, `mobile/bridge-core.js`) | — |
 
 ## Exceptions
 
