@@ -1,6 +1,6 @@
-# Engineering standard, v2
+# Engineering standard, v3
 
-v2 is in force from 2026-11-30, and v1 was in force from 2026-11-29. Owner: this repository.
+v3 is in force from 2026-12-07. v2 was in force from 2026-11-30, and v1 from 2026-11-29. Owner: this repository.
 
 This is the rulebook every one of Bobby Helco's software projects follows for tests, CI gates, merging, agent-run work and bug tracking. It is written for whoever works in a project: Bobby, a Claude Code session, or another agent. It says what a project must do, why, what enforces it, and how conformance is checked.
 
@@ -115,7 +115,7 @@ Each project puts this in its agent instructions (`CLAUDE.md`, or `AGENTS.md` fo
 ## Engineering standard
 
 This project conforms to the
-[engineering standard, v2](https://github.com/bhelco1/engineering-standard/blob/main/STANDARD.md)
+[engineering standard, v3](https://github.com/bhelco1/engineering-standard/blob/main/STANDARD.md)
 (in a local checkout: `../engineering-standard/STANDARD.md`).
 Its profile, floors and exceptions are in that repo's `projects.md`.
 A change to CI, test configuration or merge settings is checked against the standard.
@@ -128,6 +128,7 @@ A change to CI, test configuration or merge settings is checked against the stan
 | A cross-repo audit: a scheduled job that checks every project through the GitHub API (branch protection, required checks, merged PRs' check results for private repos, triggers, retries, floors, and section 14's labels, board membership, `Fixes #N` links and open `sev1` issues) and reports the result. Board membership can be read from the GraphQL field `projectV2(number: 1).repositories` on user `bhelco1`, which lists the repos linked to the Bugs board. Reporting it to Testament as a conformance view needs a testpulse spec decision first. | None; the audit runs outside the projects. |
 | Moving the `agent-pr-loop` review checklist into this repository, so rule 8.2 and its procedure are versioned together. Today the skill lives only on Bobby's Mac. | None. |
 | Testament shows each project's open bugs by severity next to its test results (section 14). It needs a testpulse spec decision first. | None until testpulse defines how they are reported. |
+| Testament shows bugs across projects by finder × where caught × kind (section 14's labels), so human and AI finds can be compared, including the escapes past AI tests and review. Plan only; it needs a testpulse spec decision first. | None until testpulse defines how they are reported. |
 | A shared conformance-test helper the projects call, instead of each writing its own (9.2). The gates themselves stay native to each stack. | Projects replace their own test with the helper. |
 
 ## 13. Decisions on the draft's open questions
@@ -150,12 +151,13 @@ Every bug in every project is tracked as a GitHub issue. A bug that isn't an iss
 | 14.1 | Every bug MUST be a GitHub issue, one per bug, filed in the repo where the bug lives. Bobby files issues on github.com; agents file them with `gh issue create`. | all | A bug that is only in a chat or a report can't be prioritized, linked to its fix or counted. | Review of task reports (14.5) |
 | 14.2 | The repo MUST be on the account-level GitHub Project board that every repo shares: **Bugs** (below). | all | Every open issue across all projects is visible in one view. | Audit (section 12) |
 | 14.3 | The repo MUST have every standard label in the table below. | all | Issues can only be filtered, counted and gated (14.9) if every repo uses the same labels. | Audit |
-| 14.4 | A bug issue MUST contain: a short, specific title naming the wrong behaviour; exact steps to reproduce (steps, commands or inputs); expected and actual behaviour; where it was found (file and line, screen, test, or CI run link); and the labels `bug`, one source label and one severity label. | all | An issue without steps can't be reproduced, and one without a severity can't be prioritized. | Review; audit (labels) |
-| 14.5 | An agent that finds a bug inside its task's scope MUST fix it as part of the task, with a test. One outside the task's scope it MUST NOT fix on the side or ignore: it files an issue, carries on with the task, and names the issue number in its report. When it is unsure whether something is a bug or intended behaviour, it files the issue with `needs-bobby` rather than guessing. | all | A fix on the side widens a PR beyond what was reviewed (8.2), and a bug only mentioned in passing is lost. | Agent instructions; the orchestrator's review of the report |
+| 14.4 | A bug issue MUST contain: a short, specific title naming the wrong behaviour; exact steps to reproduce (steps, commands or inputs); expected and actual behaviour; where it was found (file and line, screen, test, or CI run link); and the labels `bug`, one source label, one severity label, one where-caught label and one kind label. | all | An issue without steps can't be reproduced, and one without a severity can't be prioritized. Without where it was caught and what kind it is, human and AI finds can't be compared fairly: a bug found after merge escaped every test and review, and the kinds show what each finder catches. | Review; audit (labels) |
+| 14.5 | An agent that finds a bug inside its task's scope MUST fix it as part of the task, with a test; if the bug is already on the default branch, the agent files its issue too and the fix references it (14.6). One outside the task's scope it MUST NOT fix on the side or ignore: it files an issue, carries on with the task, and names the issue number in its report. When it is unsure whether something is a bug or intended behaviour, it files the issue with `needs-bobby` rather than guessing. | all | A fix on the side widens a PR beyond what was reviewed (8.2), a bug only mentioned in passing is lost, and a bug already on the default branch that is fixed without an issue is never counted. | Agent instructions; the orchestrator's review of the report |
 | 14.6 | A bug-fix PR MUST reference its issue with `Fixes #N` in its description, so the issue closes when the PR merges. | all | It links each fix to its bug, and no fixed bug stays open by hand. | Review; audit |
 | 14.7 | A bug fix MUST include a test that fails without the fix and passes with it. | all | A test that never failed may not test the bug (3.2). | Review: the orchestrator runs the new test against the base commit |
 | 14.8 | A bug issue MUST NOT be closed without a merged fix, or a comment saying why it won't be fixed and the label `wontfix` or `duplicate`. | all | A closed issue with no fix and no reason hides a bug. | Audit |
 | 14.9 | A project with any open `sev1` issue is no-go for release. Before asking Bobby for a release go-ahead, the agent lists the project's open `sev1` issues. | all | A release that crashes, loses data or breaks a core feature costs more than a delay. | Agent instructions; Bobby's go/no-go; audit |
+| 14.10 | When a reviewer (the orchestrator, Bobby or another agent) finds a real defect in a PR's code during review, meaning behaviour that would be wrong if the PR merged, the reviewer MUST file one short issue for it, labelled `caught-in-review`, with the PR's link; the fix references it with `Fixes #N` (14.6), and 14.7's test is one that fails on the PR's code as reviewed. The steps to reproduce may be the file, line and input that go wrong. A test gap with no wrong behaviour behind it (a planted bug that survived, a missing case for code that works) is review feedback, not a bug issue, and so is a defect the author finds in its own work before handing it in. | all | Defects caught in review are fixed inside the PR and would otherwise never be counted, so the AI's review would look as if it found nothing. One short issue each keeps the cost small. | The orchestrator's review (8.2); audit |
 
 **The Bugs board.** The shared board is **Bugs**, [github.com/users/bhelco1/projects/1](https://github.com/users/bhelco1/projects/1): project number 1, owner `bhelco1`, private. A repo joins it with `gh project link 1 --owner bhelco1 --repo <repo>`.
 
@@ -171,12 +173,23 @@ Standard labels:
 | `bug` | Wrong behaviour |
 | `found-by-ai` | Found by Claude or an agent |
 | `found-by-bobby` | Found by Bobby |
+| `caught-in-review` | Found in a PR's code before it merged (14.10) |
+| `caught-on-main` | Found on the default branch, in its code, tests or CI, without a person using a build: it escaped review and CI |
+| `caught-in-release` | Found by a person using a build or release of the product (a local or preview build of the default branch, a deployed site, a store or TestFlight build) |
+| `kind-logic` | Wrong result, value or state: a calculation, rule, date or data handling is wrong |
+| `kind-usability` | Works, but using it is confusing, interrupted or harder than it should be: feedback, flow, wording, accessibility (e.g. the screen blanks while a change loads) |
+| `kind-visual` | Drawn wrong: layout, styling, clipping, alignment, text or images out of place |
+| `kind-performance` | Too slow, or uses too much memory, battery, network or money |
+| `kind-integration` | Fails where the code meets something outside it: an external service or API, keys, configuration, environment, build or deploy |
+| `kind-security` | Exposes data or access it shouldn't: secrets, authentication, permissions, injection, personal data |
 | `needs-bobby` | Needs Bobby's judgment before work proceeds; this is the escalation queue |
 | `sev1` | Blocks release: crash, data loss, security, or core feature broken |
 | `sev2` | Significant: feature wrong or degraded, workaround exists |
 | `sev3` | Minor: cosmetic or low impact |
 | `wontfix` | Closed without a fix; the closing comment says why (14.8) |
 | `duplicate` | Closed as a copy of another issue, which the closing comment names (14.8) |
+
+Where-caught is where the defect was when it was found: still in an open PR, merged to the default branch, or in a build a person was using. Pick the earliest of the three that is true; a bug Bobby finds while using a PR's preview build is `caught-in-review`. When more than one kind fits, `kind-security` wins; otherwise pick the kind that names what a user or caller would notice first.
 
 Reporting open bugs by severity to Testament is planned (section 12).
 
@@ -189,3 +202,4 @@ Reporting open bugs by severity to Testament is planned (section 12).
 | v1 (draft) | 2026-11-29 | Answers the six open questions (section 13): E2E on emulators and simulators may run on push to the default branch as an exception (4.1); a branch floor is a SHOULD (4.3a); a mutation floor's margin is 3 points or two mutants, whichever is larger (4.4). Bobby's decisions. |
 | v1 | 2026-11-29 | Accepted by Bobby; in force. No rule changed from the last draft. |
 | v2 | 2026-11-30 | Adds section 14: every bug is a GitHub issue with standard labels on a shared Project board; agents file bugs outside their task's scope rather than fixing them on the side; bug fixes reference their issue and carry a failing-first test; an open `sev1` is no-go for release. Testament reporting and the audit checks are planned (section 12). Bobby's decision. |
+| v3 | 2026-12-07 | Every bug issue records where it was caught (`caught-in-review`, `caught-on-main`, `caught-in-release`) and what kind it is (six `kind-` labels), required by 14.4. Defects a reviewer finds in a PR's code become issues too (14.10), and an in-scope bug already on the default branch gets an issue before its fix (14.5). Testament showing bugs by finder × where caught × kind is planned (section 12). Bobby's decision of 2026-12-07, so that how many bugs Bobby finds and how many the AI finds can be compared on data. |
