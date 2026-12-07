@@ -1,7 +1,7 @@
 {
   "name": "Engineering standard",
   "tagline": "One set of testing, gating and merge rules for every project, and how each measures up",
-  "updated": "2026-12-05",
+  "updated": "2026-12-07",
   "state": "active",
   "planDoc": "conformance/2026-11-29.md",
   "phases": [
@@ -21,14 +21,15 @@
       "status": "active"
     }
   ],
-  "now": "v2 in force: adds issue tracking (section 14). bobby-dashboard conforms to v1 except the conformance test and statement. Fuelway added to projects.md; not yet registered in testpulse. Ostomate2 is next.",
+  "now": "v3 drafted: every bug issue records where it was caught and what kind it is, and review defects become issues (PR open). bobby-dashboard conforms to v1 except the conformance test and statement. Ostomate2 is next.",
   "next": [
+    "Each project creates the v3 labels and backfills its bug issues, in its own session",
     "Ostomate2 PR, built by a worker: branch protection with its test jobs required; pin Xcode, SwiftLint and the emulator; record its E2E exception",
     "Then routeserve, atpr, ostomate-web-dashboard, testpulse, in the survey's rollout order",
     "Last: every project adds its conformance statement and conformance test"
   ],
   "waitingOnBobby": [
-    "Go-ahead to merge the PR that names the Bugs board in section 14",
+    "Go-ahead to merge the v3 PR (where-caught and kind labels on bug issues)",
     "Fuelway: issue its testpulse key (TESTPULSE_TOKEN) once testpulse registers it"
   ]
 }
